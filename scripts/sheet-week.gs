@@ -115,7 +115,7 @@ function setupNotices() {
   sh.getRange('A1').setValue('公開日').setNote('例：2026/12/03。この日（日本時間の0時）になるまでサイトに出ません。予約投稿に使えます');
   sh.getRange('D1').setNote('関係するページのURL（なくてもOK）。貼ると自動でURLの文字に直ります');
   const f1 = sh.getRange('F1');
-  f1.setValue('画像').setNote('画像のURL、またはGoogleドライブの共有リンク（「リンクを知っている全員」が見られる設定に）。1行に1つ、セルの中で改行（Ctrl+Enter）すると複数');
+  f1.setValue('画像').setNote('「挿入 → 画像 → セル内に画像を挿入」でOK（自動でドライブに保存され、リンクに変わります）。画像のURLやドライブの共有リンクを貼ってもOK。URLならセルの中で改行（Ctrl+Enter）して複数入れられます');
   sh.getRange('A1').copyFormatToRange(sh, 6, 6, 1, 1);
   f1.setFontWeight('bold');
   sh.setColumnWidth(6, 260);
@@ -128,6 +128,58 @@ function onEdit(e) {
   for (const col of NOTICE_URL_COLS) {
     if (r.getColumn() <= col && col <= r.getLastColumn()) fixLinks_(r.getSheet(), top, r.getLastRow() - top + 1, col);
   }
+}
+
+// 画像欄（F列）に「セル内に画像を挿入」した画像は、公開CSVに出ない。
+// ドライブのフォルダに保存して「リンクを知っている全員が閲覧可」にし、セルをその共有リンクに置き換える。
+// setupImages() を1回実行すると、変更があるたびに自動で動く（onChangeImages）
+const IMAGE_FOLDER = 'なおぴ公式サイト お知らせ画像';
+function imageFolder_() {
+  const it = DriveApp.getFoldersByName(IMAGE_FOLDER);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(IMAGE_FOLDER);
+}
+function convertNoticeImages() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('お知らせ');
+  const last = sh.getLastRow();
+  if (last < 2) return 0;
+  const vals = sh.getRange(2, 6, last - 1, 1).getValues();
+  let n = 0, folder = null;
+  vals.forEach(([v], i) => {
+    if (!v || typeof v !== 'object' || v.valueType !== SpreadsheetApp.ValueType.IMAGE) return;
+    const row = i + 2;
+    let blob = null;
+    try {
+      const res = UrlFetchApp.fetch(v.getContentUrl(), {
+        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true,
+      });
+      if (res.getResponseCode() === 200) blob = res.getBlob();
+    } catch (err) { Logger.log(row + '行目: ' + err); }
+    if (!blob) {
+      const src = v.getUrl && v.getUrl();
+      if (src && /^https:\/\//i.test(src)) { sh.getRange(row, 6).setValue(src); n++; }
+      else Logger.log(row + '行目の画像を読めませんでした');
+      return;
+    }
+    folder = folder || imageFolder_();
+    const file = folder.createFile(blob.setName('お知らせ' + row + '行目_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss')));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    sh.getRange(row, 6).setValue('https://drive.google.com/file/d/' + file.getId() + '/view');
+    n++;
+  });
+  Logger.log('ドライブに保存した画像: ' + n);
+  return n;
+}
+function onChangeImages() {
+  const lock = LockService.getDocumentLock();
+  if (!lock.tryLock(20000)) return;
+  try { convertNoticeImages(); } finally { lock.releaseLock(); }
+}
+function setupImages() {
+  const ss = SpreadsheetApp.getActive();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'onChangeImages').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('onChangeImages').forSpreadsheet(ss).onChange().create();
+  ss.getSheetByName('お知らせ').getRange('F1').setNote('「挿入 → 画像 → セル内に画像を挿入」でOK（自動でドライブに保存され、リンクに変わります）。画像のURLやドライブの共有リンクを貼ってもOK。URLならセルの中で改行（Ctrl+Enter）して複数入れられます');
+  convertNoticeImages();
 }
 
 // 「使い方」シートの今週の予定の書き方（17行目から下）を書き直す
@@ -151,4 +203,16 @@ function updateHelp() {
   sh.getRange('A17:A45').clearContent().setFontWeight('normal');
   sh.getRange(17, 1, lines.length, 1).setValues(lines.map(l => [l]));
   sh.getRange('A17').setFontWeight('bold');
+}
+
+// 画像の自動変換に必要な権限（ドライブ・画像の読み込み）を確認画面で求めてから、setupImages を実行する
+// （一度確認画面を閉じると自動では出なくなるため。実行ログの「権限を付与するにはここをクリック」から許可）
+function allowImages() {
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, [
+    'https://www.googleapis.com/auth/script.external_request',
+    'https://www.googleapis.com/auth/drive',
+    'https://www.googleapis.com/auth/script.scriptapp',
+    'https://www.googleapis.com/auth/spreadsheets',
+  ]);
+  setupImages();
 }
