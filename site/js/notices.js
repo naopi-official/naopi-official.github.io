@@ -1,5 +1,5 @@
 // お知らせ：Googleスプレッドシート（ウェブに公開したCSV）を読み込んで表示する
-import { el } from './render-profile.js?v=202611251503';
+import { el } from './render-profile.js?v=202611290912';
 
 const MAX_ITEMS = 5;
 // 「まる」の変換候補（記号の○・漢数字の〇・大きな◯）や o / TRUE も表示扱いにする
@@ -40,18 +40,36 @@ function safeLink(s) {
   return /^https?:\/\//i.test(v) ? v : null;
 }
 
+// 画像欄：1行に1つ。https の画像URLか、Googleドライブの共有リンク（→表示用のURLに変える）
+const DRIVE_ID = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/;
+export function imageUrls(cell) {
+  return String(cell || '').split(/\s*\n\s*/).map(s => s.trim()).filter(Boolean).flatMap(s => {
+    const m = s.match(DRIVE_ID);
+    if (m) return ['https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600'];
+    return /^https:\/\//i.test(s) ? [s] : [];
+  });
+}
+
+// 日本時間の今日（YYYY/MM/DD）
+function todayJst(now) {
+  const j = new Date(now.getTime() + 9 * 3600 * 1000);
+  return `${j.getUTCFullYear()}/${String(j.getUTCMonth() + 1).padStart(2, '0')}/${String(j.getUTCDate()).padStart(2, '0')}`;
+}
+
 // id はスプレッドシートの行番号（見出しが1行目）。行を下に足していく使い方なので、あとから変わらない
-export function parseNoticesCsv(text, { limit = MAX_ITEMS } = {}) {
+// 1列目は「公開日」：その日（日本時間）になるまでは出さない
+export function parseNoticesCsv(text, { limit = MAX_ITEMS, now = new Date() } = {}) {
   if (!text) return [];
   const rows = parseCsvRows(String(text).replace(/^﻿/, ''));
+  const today = todayJst(now);
   const items = [];
   for (const [i, r] of rows.entries()) {
     if (i === 0 || r.length < 5) continue;
     const [date, title, body, link, show] = r.map(c => c.trim());
     if (!SHOW_MARKS.has(show.toUpperCase())) continue;
     const d = normalizeDate(date);
-    if (!d || !title) continue;
-    items.push({ id: i + 1, date: d, title, body, link: safeLink(link) });
+    if (!d || !title || d > today) continue;
+    items.push({ id: i + 1, date: d, title, body, link: safeLink(link), images: imageUrls(r[5]) });
   }
   // 新しい日付が上。同じ日付なら下の行（あとから書いたもの）が上
   items.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
@@ -98,6 +116,8 @@ export function renderNoticeDetail(items, id, container, doc = globalThis.docume
       el(doc, 'span', { class: 'news-tag', text: 'お知らせ' }),
     ]),
     el(doc, 'h1', { class: 'news-title', text: n.title }),
+    n.images?.length ? el(doc, 'div', { class: 'news-images' }, n.images.map(src =>
+      el(doc, 'img', { src, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' }))) : null,
     n.body ? el(doc, 'div', { class: 'news-body', text: n.body }) : null,
     n.link ? el(doc, 'a', { class: 'btn btn-primary news-more', href: n.link, target: '_blank', rel: 'noopener noreferrer', text: 'くわしくはこちら ↗' }) : null,
   ].filter(Boolean));

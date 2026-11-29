@@ -111,3 +111,34 @@ test('詳細ページ：id のお知らせを出し、無ければ見つから�
   assert.equal(renderNoticeDetail(items, 99, box, doc), null);
   assert.match(box.textContent, /見つかりません/);
 });
+
+// ---- 公開日・画像 ----
+test('公開日（日本時間）になるまでは出さない', () => {
+  const csv = H + '2026/11/29,今日,a,,TRUE\n2026/11/30,あした,b,,TRUE\n';
+  const before = parseNoticesCsv(csv, { now: new Date('2026-11-29T14:59:00Z') }); // 日本時間 11/29 23:59
+  assert.deepEqual(before.map(n => n.title), ['今日']);
+  const after = parseNoticesCsv(csv, { now: new Date('2026-11-29T15:00:00Z') }); // 日本時間 11/30 0:00
+  assert.deepEqual(after.map(n => n.title), ['あした', '今日']);
+});
+
+test('画像欄：https の画像URLと Google ドライブの共有リンクを使える。複数は改行で', () => {
+  const H6 = '公開日,タイトル,本文,リンク,表示,画像\n';
+  const cell = '"https://example.com/a.png\nhttps://drive.google.com/file/d/AbC_123-x/view?usp=sharing\nhttps://drive.google.com/open?id=XyZ9\njavascript:alert(1)\nただの文字"';
+  const [n] = parseNoticesCsv(H6 + `2026/11/01,T,b,,TRUE,${cell}\n`, { now: new Date('2026-12-01T00:00:00Z') });
+  assert.deepEqual(n.images, [
+    'https://example.com/a.png',
+    'https://drive.google.com/thumbnail?id=AbC_123-x&sz=w1600',
+    'https://drive.google.com/thumbnail?id=XyZ9&sz=w1600',
+  ]);
+  const [m] = parseNoticesCsv(H + '2026/11/01,T,b,,TRUE\n', { now: new Date('2026-12-01T00:00:00Z') });
+  assert.deepEqual(m.images, []);
+});
+
+test('詳細ページに画像を出す', async () => {
+  const { renderNoticeDetail } = await import('../site/js/notices.js');
+  const doc = makeDoc(['news-detail']);
+  const box = doc.byId['news-detail'];
+  renderNoticeDetail([{ id: 2, date: '2026/11/01', title: 'T', body: 'b', link: null, images: ['https://example.com/a.png'] }], 2, box, doc);
+  const img = box.all().find(x => x.tagName === 'IMG');
+  assert.equal(img.attrs.src, 'https://example.com/a.png');
+});
