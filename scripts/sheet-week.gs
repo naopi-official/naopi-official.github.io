@@ -82,6 +82,55 @@ function rollWeek() {
   }
 }
 
+// 「お知らせ」シート：リンク欄（D列）・画像欄（F列）にURLを貼ると、ページ名の「リンクチップ」になり、
+// 公開CSVにはページ名しか出ない。リンクが付いている文字は URL そのものに書き換える
+// （貼ったとき自動。fixNoticeLinks を実行すると全部の行。setupNotices は見出しの準備と全行の書き換え）
+const NOTICE_URL_COLS = [4, 6];
+function fixLinks_(sh, row, rows, col) {
+  const rng = sh.getRange(row, col, rows, 1);
+  const rich = rng.getRichTextValues();
+  const text = rng.getDisplayValues();
+  let changed = 0;
+  const out = text.map(([t], i) => {
+    if (/^https?:///i.test(t.trim())) return [t];
+    const urls = rich[i][0].getRuns().map(r => r.getLinkUrl()).filter(Boolean);
+    const one = rich[i][0].getLinkUrl();
+    const list = urls.length ? [...new Set(urls)] : (one ? [one] : []);
+    if (list.length) { changed++; return [list.join('
+')]; }
+    return [t];
+  });
+  if (changed) rng.setValues(out);
+  return changed;
+}
+function fixNoticeLinks() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('お知らせ');
+  if (sh.getLastRow() < 2) return 0;
+  let n = 0;
+  for (const col of NOTICE_URL_COLS) n += fixLinks_(sh, 2, sh.getLastRow() - 1, col);
+  Logger.log('URLに直した数: ' + n);
+  return n;
+}
+function setupNotices() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('お知らせ');
+  sh.getRange('A1').setValue('公開日').setNote('例：2026/12/03。この日（日本時間の0時）になるまでサイトに出ません。予約投稿に使えます');
+  sh.getRange('D1').setNote('関係するページのURL（なくてもOK）。貼ると自動でURLの文字に直ります');
+  const f1 = sh.getRange('F1');
+  f1.setValue('画像').setNote('画像のURL、またはGoogleドライブの共有リンク（「リンクを知っている全員」が見られる設定に）。1行に1つ、セルの中で改行（Ctrl+Enter）すると複数');
+  sh.getRange('A1').copyFormatToRange(sh, 6, 6, 1, 1);
+  f1.setFontWeight('bold');
+  sh.setColumnWidth(6, 260);
+  fixNoticeLinks();
+}
+function onEdit(e) {
+  const r = e && e.range;
+  if (!r || r.getSheet().getName() !== 'お知らせ' || r.getLastRow() < 2) return;
+  const top = Math.max(r.getRow(), 2);
+  for (const col of NOTICE_URL_COLS) {
+    if (r.getColumn() <= col && col <= r.getLastColumn()) fixLinks_(r.getSheet(), top, r.getLastRow() - top + 1, col);
+  }
+}
+
 // 「使い方」シートの今週の予定の書き方（17行目から下）を書き直す
 function updateHelp() {
   const sh = SpreadsheetApp.getActive().getSheetByName('使い方');
