@@ -92,12 +92,11 @@ function fixLinks_(sh, row, rows, col) {
   const text = rng.getDisplayValues();
   let changed = 0;
   const out = text.map(([t], i) => {
-    if (/^https?:///i.test(t.trim())) return [t];
+    if (/^https?:\/\//i.test(t.trim())) return [t];
     const urls = rich[i][0].getRuns().map(r => r.getLinkUrl()).filter(Boolean);
     const one = rich[i][0].getLinkUrl();
     const list = urls.length ? [...new Set(urls)] : (one ? [one] : []);
-    if (list.length) { changed++; return [list.join('
-')]; }
+    if (list.length) { changed++; return [list.join('\n')]; }
     return [t];
   });
   if (changed) rng.setValues(out);
