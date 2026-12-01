@@ -1,6 +1,6 @@
 // 今週の予定：スプレッドシート「今週の予定」シート（ウェブに公開したCSV）を、月〜日のカードで表示する
-import { el } from './render-profile.js?v=202611290912';
-import { parseCsvRows } from './notices.js?v=202611290912';
+import { el } from './render-profile.js?v=202612011326';
+import { parseCsvRows } from './notices.js?v=202612011326';
 
 export const DAYS = ['月', '火', '水', '木', '金', '土', '日'];
 const DAY_EN = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
@@ -10,6 +10,12 @@ const OFF_WORDS = /^(おやすみ|お休み|休み|やすみ|休|off|なし|-|�
 function parseDay(s) {
   const m = String(s).match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+}
+
+// 時間の欄：シートで時刻が日付扱いになると「1899/12/30 21:00:00」「1899/12/30」と来るので、時刻だけにする
+export function cleanTime(s) {
+  const v = String(s || '').trim().replace(/^1899[/-]12[/-]3[01]\s*/, '');
+  return v.replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1');
 }
 
 // 日本時間での今週の月曜日 0:00（UTCの値で持つ）
@@ -40,7 +46,8 @@ export function parseWeekCsv(text, now = new Date()) {
       i = DAYS.indexOf((cells.shift() || '').charAt(0));
     }
     if (i < 0) continue;
-    const [time = '', title = '', note = ''] = cells;
+    const [rawTime = '', title = '', note = ''] = cells;
+    const time = cleanTime(rawTime);
     const off = !title || OFF_WORDS.test(title);
     week[i] = { day: DAYS[i], time: off ? '' : time, title: off ? '' : title, note, off };
   }

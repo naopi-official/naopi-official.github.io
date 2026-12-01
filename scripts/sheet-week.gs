@@ -40,7 +40,7 @@ function setup() {
   const old = sh.getRange(1, 1, 8, 4).getDisplayValues();
   const keep = old[0][0] === '曜日' ? old.slice(1).map(r => [r[1], r[2], r[3]]) : null;
   // もう新しい形式なら、書いてある予定（時間・内容・ひとこと 14行）をそのまま残す（もう一度実行しても消えない）
-  const keep14 = old[0][0] === '日付' ? sh.getRange(2, 3, 14, 3).getValues() : null;
+  const keep14 = old[0][0] === '日付' ? sh.getRange(2, 3, 14, 3).getDisplayValues() : null; // 見えている文字のまま（時間が日付に化けないように）
 
   sh.getRange('A1:Z100').clear().clearNote();
   sh.getRange(1, 1, 1, 5).setValues([HEAD]).setFontWeight('bold').setBackground('#fff2cc');
@@ -49,6 +49,7 @@ function setup() {
   const days = [];
   for (let r = 2; r <= 15; r++) days.push([`=CHOOSE(WEEKDAY(A${r},2),"月","火","水","木","金","土","日")`]);
   sh.getRange(2, 2, 14, 1).setFormulas(days);
+  sh.getRange(2, 3, 14, 1).setNumberFormat('@'); // 時間の列は文字のまま（21:00 が 1899/12/30 にならないように）
   if (keep) sh.getRange(2, 3, 7, 3).setValues(keep);
   if (keep14) sh.getRange(2, 3, 14, 3).setValues(keep14);
   sh.getRange(2, 1, 14, 2).setFontColor('#8a7a66');
@@ -73,7 +74,7 @@ function rollWeek() {
     const first = parse_(sh.getRange('A2').getDisplayValue());
     if (!(first < monday)) return; // もう今週になっている
     if (first + 7 * DAY >= monday) {
-      sh.getRange(2, 3, 7, 3).setValues(sh.getRange(9, 3, 7, 3).getValues()); // 来週 → 今週
+      sh.getRange(2, 3, 7, 3).setValues(sh.getRange(9, 3, 7, 3).getDisplayValues()); // 来週 → 今週（見えている文字のまま）
     } else {
       sh.getRange(2, 3, 7, 3).clearContent(); // 2週以上たっていたら空に
     }

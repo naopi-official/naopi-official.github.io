@@ -75,3 +75,11 @@ test('次の月曜0:00（日本時間）までの時間', async () => {
   assert.equal(msUntilNextMonday(new Date('2026-11-29T14:59:00Z')), 60 * 1000); // 日曜 23:59 → あと1分
   assert.equal(msUntilNextMonday(new Date('2026-11-29T15:00:00Z')), 7 * 86400000); // 月曜 0:00 → 次は1週間後
 });
+
+import { cleanTime } from '../site/js/week.js';
+test('時間の欄が日付扱いでも時刻だけにする', () => {
+  assert.equal(cleanTime('1899/12/30 21:00:00'), '21:00');
+  assert.equal(cleanTime('1899/12/30'), '');
+  assert.equal(cleanTime('20:00〜'), '20:00〜');
+  assert.equal(cleanTime('19:30:00'), '19:30');
+});
