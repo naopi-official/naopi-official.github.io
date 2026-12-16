@@ -1,8 +1,13 @@
 {
-  "updatedAt": "2026-12-16T08:56:03.156Z",
+  "updatedAt": "2026-12-16T09:51:55.964Z",
   "twitch": null,
   "youtube": {
     "videos": [
+      {
+        "id": "ny3XwAGYN0o",
+        "title": "ACE♩　＃VALORANT",
+        "published": "2026-12-16T09:00:07+00:00"
+      },
       {
         "id": "oTXmJ9K8JK8",
         "title": "〖 JUDGE EYES：死神の遺言 〗 #1 キムタクと一緒に神室町を駆け回るぞ～！ ✦ 完全初見プレイ ✦　※ネタバレ厳禁",
@@ -17,11 +22,6 @@
         "id": "QtSXQKtDvM0",
         "title": "〖 OMORI 〗「絶対にやるべき名作」と噂のRPGを完全初見で遊ぶ！ #3　※ネタバレ厳禁",
         "published": "2026-12-05T15:50:12+00:00"
-      },
-      {
-        "id": "DNEaJKhzIaM",
-        "title": "✧。2026なおぴ生誕祭 ✧。一緒に乾杯しよ〜！🥂🎂 〖 れじぇぶぃ！ 〗",
-        "published": "2026-12-03T16:29:29+00:00"
       }
     ]
   }
