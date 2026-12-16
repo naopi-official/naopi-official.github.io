@@ -1,8 +1,13 @@
 {
-  "updatedAt": "2026-12-16T09:51:55.964Z",
+  "updatedAt": "2026-12-16T17:34:12.092Z",
   "twitch": null,
   "youtube": {
     "videos": [
+      {
+        "id": "Ub23y99hHvg",
+        "title": "〖 れじぇぶぃ！ 〗今月は頑張る月なのでお酒いっぱい飲みます。お酒ください！！！！！！！！！",
+        "published": "2026-12-16T16:48:34+00:00"
+      },
       {
         "id": "ny3XwAGYN0o",
         "title": "ACE♩　＃VALORANT",
@@ -17,11 +22,6 @@
         "id": "QQ0CuMsJL8I",
         "title": "〖 OMORI 〗「絶対にやるべき名作」と噂のRPGを完全初見で遊ぶ！ #4　※ネタバレ厳禁",
         "published": "2026-12-09T17:19:38+00:00"
-      },
-      {
-        "id": "QtSXQKtDvM0",
-        "title": "〖 OMORI 〗「絶対にやるべき名作」と噂のRPGを完全初見で遊ぶ！ #3　※ネタバレ厳禁",
-        "published": "2026-12-05T15:50:12+00:00"
       }
     ]
   }
