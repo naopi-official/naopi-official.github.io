@@ -1,8 +1,13 @@
 {
-  "updatedAt": "2026-12-23T21:53:45.006Z",
+  "updatedAt": "2026-12-25T22:44:12.245Z",
   "twitch": null,
   "youtube": {
     "videos": [
+      {
+        "id": "AQjLBOHQ49s",
+        "title": "〖 れじぇぶぃ！ 〗🎄 Merry Christmas! お酒のみながらまったりお話しよ〜🥂",
+        "published": "2026-12-25T19:09:19+00:00"
+      },
       {
         "id": "b1y7jU1ky5o",
         "title": "〖 JUDGE EYES：死神の遺言 〗 #4 キムタクと一緒に神室町を駆け回るぞ～！ ✦ 完全初見プレイ ✦　※ネタバレ厳禁",
@@ -17,11 +22,6 @@
         "id": "3tENu7w4huo",
         "title": "〖 JUDGE EYES：死神の遺言 〗 #2 キムタクと一緒に神室町を駆け回るぞ～！ ✦ 完全初見プレイ ✦　※ネタバレ厳禁",
         "published": "2026-12-20T23:44:56+00:00"
-      },
-      {
-        "id": "AQjLBOHQ49s",
-        "title": "〖 れじぇぶぃ！ 〗🎄 Merry Christmas! お酒のみながらまったりお話しよ〜🥂",
-        "published": "2026-12-20T19:10:06+00:00"
       }
     ]
   }
