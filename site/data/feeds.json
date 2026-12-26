@@ -1,8 +1,13 @@
 {
-  "updatedAt": "2026-12-25T22:44:12.245Z",
+  "updatedAt": "2026-12-26T09:42:49.312Z",
   "twitch": null,
   "youtube": {
     "videos": [
+      {
+        "id": "_vGYaZzhjj8",
+        "title": "アンチメインティングが意味不明すぎて滅　#VALORANT",
+        "published": "2026-12-26T09:00:15+00:00"
+      },
       {
         "id": "AQjLBOHQ49s",
         "title": "〖 れじぇぶぃ！ 〗🎄 Merry Christmas! お酒のみながらまったりお話しよ〜🥂",
@@ -17,11 +22,6 @@
         "id": "nNMagHjlivo",
         "title": "〖 JUDGE EYES：死神の遺言 〗 #3 キムタクと一緒に神室町を駆け回るぞ～！ ✦ 完全初見プレイ ✦　※ネタバレ厳禁",
         "published": "2026-12-22T19:09:04+00:00"
-      },
-      {
-        "id": "3tENu7w4huo",
-        "title": "〖 JUDGE EYES：死神の遺言 〗 #2 キムタクと一緒に神室町を駆け回るぞ～！ ✦ 完全初見プレイ ✦　※ネタバレ厳禁",
-        "published": "2026-12-20T23:44:56+00:00"
       }
     ]
   }
